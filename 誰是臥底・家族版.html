@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>誰是臥底・家族版</title>
+<meta name="description" content="多人手機派對遊戲《誰是臥底》家族版。大家用各自的手機加入同一個房間，拿到相近的詞語，輪流描述後投票找出拿到不同詞的臥底。暖紅金色調，適合家庭聚會，類似 Spyfall、Who is the Spy 的猜詞推理遊戲。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c9362c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="誰是臥底">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<style>
+:root{--bg:#fff6e8;--card:#fffdf8;--ink:#2a1a14;--mute:#8c7566;--red:#c9362c;--gold:#f0b13a;--line:#efdcc3;--ok:#2e8b57;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--gold:#f0b13a;--line:#43302f;--ok:#4cc58a}}
+:root[data-theme="dark"]{--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--gold:#f0b13a;--line:#43302f;--ok:#4cc58a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--gold) 22%,var(--bg)),var(--bg) 70%);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 48px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px}h2{margin:4px 0 10px;font-size:21px}
+.mute{color:var(--mute);font-size:14px}.c{text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 8px 24px rgba(120,60,20,.1)}
+input{width:100%;font:inherit;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0}
+input:focus{outline:none;border-color:var(--red)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;padding:15px;margin:10px 0;border:0;border-radius:16px;background:var(--red);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--red) 70%,#000);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--red) 70%,#000)}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.code{font-size:56px;font-weight:800;letter-spacing:10px;color:var(--red);margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:600}
+.word{margin:14px 0;padding:34px 10px;border-radius:20px;border:2px dashed var(--gold);font-size:34px;font-weight:800;cursor:pointer;user-select:none;transition:.25s}
+.word.on{background:var(--gold);color:#2a1a14;border-style:solid;transform:rotate(-1.5deg) scale(1.03)}
+ol{padding:0;margin:8px 0;list-style:none;counter-reset:n}
+li.o{counter-increment:n;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+li.o:before{content:counter(n);width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1a14;display:grid;place-items:center;font-size:14px}
+li.o:first-child{font-size:20px;color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.pv{font:inherit;font-weight:700;padding:18px 8px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.pv.sel{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card));transform:scale(1.04)}
+.ban{font-size:25px;font-weight:800;text-align:center;padding:22px 10px;border-radius:20px;background:var(--red);color:#fff;margin:12px 0}
+.ban.g{background:var(--ok)}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0}.bar i{height:10px;border-radius:6px;background:var(--gold);min-width:6px;transition:width .5s}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1a14;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:90%}
+#toast.on{opacity:1}
+#logbox{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(20,10,10,.92);color:#7fe0a8;font:11px/1.5 monospace;padding:8px 10px;display:none;z-index:99;white-space:pre-wrap}
+</style></head>
+<body><div id="app"></div><div id="toast"></div><div id="logbox"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 詞庫：約 170 組，跨分類（美食、飲料、交通、動物、節日、用品、場所、自然、服飾、活動）
+const PAIRS=[
+// 台灣美食
+['豆漿','牛奶'],['鹹酥雞','炸雞'],['蚵仔煎','大腸包小腸'],['滷肉飯','雞肉飯'],['小籠包','湯包'],['肉圓','碗粿'],['割包','漢堡'],['蔥油餅','蛋餅'],['牛肉麵','陽春麵'],['粽子','油飯'],['潤餅','春捲'],['薑母鴨','羊肉爐'],['臭豆腐','皮蛋'],['鳳梨酥','太陽餅'],['太陽餅','老婆餅'],['車輪餅','雞蛋糕'],['米粉','冬粉'],['泡麵','米粉'],['水餃','鍋貼'],['燒餅','油條'],['飯糰','三明治'],['魯味','鹹水雞'],['芒果冰','雪花冰'],['剉冰','冰淇淋'],['豆花','仙草凍'],['糖葫蘆','棉花糖'],['月餅','蛋黃酥'],['湯圓','元宵'],['麻糬','草仔粿'],['爆米花','薯條'],
+// 飲料
+['珍珠奶茶','綠豆沙'],['紅茶','咖啡'],['奶茶','奶綠'],['果汁','汽水'],['可樂','雪碧'],['啤酒','高粱酒'],['熱可可','熱牛奶'],['冬瓜茶','青草茶'],['手搖飲','罐裝飲料'],
+// 餐具廚具
+['筷子','湯匙'],['電鍋','微波爐'],['瓦斯爐','電磁爐'],['烤箱','氣炸鍋'],['鍋子','平底鍋'],['砧板','菜刀'],['洗碗機','烘碗機'],['保溫杯','水壺'],['便當盒','保鮮盒'],
+// 交通
+['機車','腳踏車'],['高鐵','火車'],['公車','捷運'],['計程車','Uber'],['遊覽車','露營車'],['飛機','直升機'],['郵輪','渡輪'],['滑板','溜冰鞋'],['電動車','油車'],
+// 動物
+['貓','狗'],['兔子','倉鼠'],['老虎','獅子'],['猴子','猩猩'],['企鵝','海獅'],['海豚','鯨魚'],['老鷹','貓頭鷹'],['烏龜','鱉'],['金魚','錦鯉'],['蝴蝶','蜜蜂'],['螞蟻','蟑螂'],['蜘蛛','蜈蚣'],['青蛙','蟾蜍'],['孔雀','鸚鵡'],['羊駝','綿羊'],['袋鼠','無尾熊'],
+// 節日習俗
+['春節','中秋節'],['紅包','禮盒'],['鞭炮','煙火'],['龍舟','獅陣'],['聖誕樹','聖誕老公公'],['南瓜燈','巫婆'],['生日蛋糕','長壽麵'],['許願池','生日願望'],
+// 日常用品
+['雨傘','雨衣'],['拖鞋','涼鞋'],['護照','身分證'],['手機','平板'],['電視','投影機'],['電風扇','冷氣機'],['暖爐','電熱毯'],['牙刷','牙線'],['毛巾','浴巾'],['肥皂','沐浴乳'],['洗髮精','潤髮乳'],['鏡子','梳子'],['剪刀','美工刀'],['膠水','膠帶'],['鉛筆','原子筆'],['橡皮擦','立可白'],['筆記本','便利貼'],['背包','手提袋'],['錢包','零錢包'],['手錶','鬧鐘'],['眼鏡','太陽眼鏡'],['口罩','面罩'],['暖暖包','熱水袋'],['蚊香','電蚊拍'],['掃把','吸塵器'],['拖把','抹布'],
+// 場所
+['夜市','百貨公司'],['便利商店','超市'],['傳統市場','大賣場'],['圖書館','書店'],['電影院','KTV'],['公園','遊樂園'],['動物園','水族館'],['海邊','游泳池'],['溫泉','泡澡'],['健身房','操場'],['醫院','診所'],['郵局','銀行'],['學校','補習班'],['廟宇','教堂'],['露營','烤肉'],
+// 自然天氣
+['太陽','月亮'],['星星','流星'],['彩虹','極光'],['颱風','龍捲風'],['下雪','下雨'],['地震','海嘯'],['山','丘陵'],['河','湖'],['瀑布','噴泉'],['沙漠','草原'],
+// 服飾
+['T恤','襯衫'],['牛仔褲','短褲'],['外套','背心'],['襪子','絲襪'],['球鞋','皮鞋'],['帽子','安全帽'],['圍巾','手套'],['戒指','項鍊'],
+// 活動娛樂
+['麻將','撲克牌'],['卡拉OK','演唱會'],['露營','野餐'],['釣魚','浮潛'],['爬山','健走'],['游泳','衝浪'],['騎車','開車'],['打球','踢球'],['電玩','手遊'],['追劇','看電影'],['拍照','錄影'],['逛街','網購'],['大富翁','桌遊'],['拼圖','樂高'],['跳繩','扯鈴'],
+// 科技網路
+['LINE','臉書'],['YouTube','抖音'],['Google','Yahoo'],['WiFi','行動網路'],['充電器','行動電源'],['耳機','喇叭'],['鍵盤','滑鼠'],
+// 其他生活
+['枕頭','棉被'],['沙發','躺椅'],['電梯','手扶梯'],['紅綠燈','斑馬線'],['停車場','加油站'],['健保卡','提款卡'],['彩券','發票'],['外送','外帶'],['自助餐','吃到飽'],['早餐店','宵夜']
+];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const PREFIX='wodi-family-v1-';
+
+// ---- 簡易 log 機制：網址加 ?debug 會在畫面下方顯示連線記錄 ----
+const DEBUG=location.search.indexOf('debug')>=0;
+if(DEBUG)$('#logbox').style.display='block';
+function log(m){const t=new Date().toLocaleTimeString();console.log('[wodi]',m);if(DEBUG){const b=$('#logbox');b.textContent+=t+' '+m+'\n';b.scrollTop=b.scrollHeight}}
+
+let peer=null,isHost=false,conns=[],hostConn=null;
+let code='',room=null,ps=[],show=false,busy=false;
+let me={id:'',name:''};
+try{me.name=localStorage.getItem('wd_name')||''}catch(e){}
+const nm=id=>(ps.find(p=>p.id==id)||{}).name||'？';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+async function run(f){if(busy)return;busy=true;try{await f()}catch(e){log('error: '+(e&&e.message||e));toast('操作失敗：'+(e&&e.message||'請再試一次'))}busy=false}
+
+// ========== 連線層（PeerJS / WebRTC） ==========
+function newPeer(id){
+ return new Promise((res,rej)=>{
+  const p=id?new Peer(id):new Peer();
+  p.on('open',()=>{log('peer open: '+p.id);res(p)});
+  p.on('error',e=>{log('peer error: '+e.type);if(!p.open)rej(e)});
+  setTimeout(()=>{if(!p.open)rej(new Error('連線逾時，請檢查網路'))},10000);
+ });
+}
+async function createRoom(){
+ const name=$('#nm').value.trim().slice(0,8);if(!name)return toast('先取個名字吧');
+ me.name=name;try{localStorage.setItem('wd_name',name)}catch(e){}
+ let c,p,tries=0;
+ while(tries++<5){
+  c=String(1000+Math.floor(Math.random()*9000));
+  try{p=await newPeer(PREFIX+c);break}catch(e){
+   if(e.type=='unavailable-id'){log('房號 '+c+' 被佔用，重試');continue}
+   throw e;
+  }
+ }
+ if(!p)return toast('無法開房，請再試一次');
+ peer=p;isHost=true;me.id=p.id;code=c;
+ room={host:me.id,phase:'lobby',round:0,alive:[],und:[],order:[],out:'',winner:'',tally:{},wc:'',wu:''};
+ ps=[{id:me.id,name,word:'',vote:'',ready:false}];
+ peer.on('connection',conn=>{
+  log('玩家連入: '+conn.peer);
+  conn.on('data',m=>hostOnMsg(conn,m));
+  conn.on('close',()=>{log('玩家離開: '+conn.peer);dropPlayer(conn.peer)});
+  conn.on('error',e=>log('conn error: '+e.type));
+ });
+ peer.on('disconnected',()=>{log('與配對伺服器斷線，重連中');peer.reconnect()});
+ render();
+}
+async function joinRoom(){
+ const name=$('#nm').value.trim().slice(0,8);if(!name)return toast('先取個名字吧');
+ me.name=name;try{localStorage.setItem('wd_name',name)}catch(e){}
+ const c=$('#cd').value.trim();if(!/^\d{4}$/.test(c))return toast('請輸入 4 位數代碼');
+ const p=await newPeer();
+ const conn=p.connect(PREFIX+c,{reliable:true});
+ const ok=await new Promise(res=>{
+  conn.on('open',()=>res(true));
+  conn.on('error',()=>res(false));
+  p.on('error',e=>{if(e.type=='peer-unavailable')res(false)});
+  setTimeout(()=>res(false),8000);
+ });
+ if(!ok){p.destroy();return toast('找不到這個房號')}
+ peer=p;isHost=false;me.id=p.id;code=c;hostConn=conn;
+ conn.on('data',m=>{
+  if(m.t=='state'){room=m.room;ps=m.ps;render()}
+  if(m.t=='kick'){toast('你已離開房間');leave()}
+ });
+ conn.on('close',()=>{toast('與房主斷線');leave()});
+ conn.send({t:'join',name});
+ render();
+}
+
+// ========== 房主：狀態管理 ==========
+function broadcast(){
+ const msg={t:'state',room,ps};
+ connsOpen().forEach(c=>{try{c.send(msg)}catch(e){log('send fail: '+e.message)}});
+ render();
+}
+function connsOpen(){return peer?Object.values(peer.connections).flat().filter(c=>c.open):[]}
+function dropPlayer(id){
+ ps=ps.filter(p=>p.id!=id);
+ if(room){
+  room.alive=room.alive.filter(i=>i!=id);
+  room.und=room.und.filter(i=>i!=id);
+  room.order=room.order.filter(i=>i!=id);
+  if(room.phase=='vote')checkVotes();
+ }
+ if(isHost)broadcast();
+}
+function hostOnMsg(conn,m){
+ log('收到 '+m.t+' from '+conn.peer);
+ if(m.t=='join'){
+  if(room.phase!='lobby'){conn.send({t:'kick'});return}
+  if(ps.length>=12){conn.send({t:'kick'});return}
+  if(!ps.find(p=>p.id==conn.peer))ps.push({id:conn.peer,name:String(m.name||'玩家').slice(0,8),word:'',vote:'',ready:false});
+  broadcast();
+ }
+ if(m.t=='ready'){const p=ps.find(x=>x.id==conn.peer);if(p)p.ready=true;broadcast()}
+ if(m.t=='vote'){const p=ps.find(x=>x.id==conn.peer);if(p)p.vote=m.v||'';checkVotes();broadcast()}
+ if(m.t=='leave'){dropPlayer(conn.peer)}
+}
+function checkVotes(){
+ if(!room||room.phase!='vote')return;
+ const al=ps.filter(p=>room.alive.includes(p.id));
+ if(al.length&&al.every(p=>p.vote))hostResolve();
+}
+// B：同房間已抽過的詞對不重複，全部玩完才重置
+function pickPair(){
+ if(!Array.isArray(room.used))room.used=[];
+ const pool=PAIRS.concat(room.custom||[]);
+ let avail=pool.map((_,i)=>i).filter(i=>!room.used.includes(i));
+ if(!avail.length){room.used=[];avail=pool.map((_,i)=>i)}
+ const idx=avail[Math.floor(Math.random()*avail.length)];
+ room.used.push(idx);
+ return pool[idx];
+}
+// C：解析房主自訂詞對（每行一組，用逗號分隔）
+function parseCustom(txt){
+ return String(txt||'').split('\n').map(l=>{
+  const a=l.split(/[,，、\/]/).map(s=>s.trim()).filter(Boolean);
+  return a.length==2?a:null;
+ }).filter(Boolean).slice(0,50);
+}
+function hostStart(){
+ const ta=document.querySelector('#customw');
+ if(ta)room.custom=parseCustom(ta.value);
+ const ids=ps.map(p=>p.id),pr=pickPair(),sw=Math.random()<.5,wc=sw?pr[1]:pr[0],wu=sw?pr[0]:pr[1],und=shuf(ids).slice(0,ids.length>=8?2:1);
+ ps.forEach(p=>{p.word=und.includes(p.id)?wu:wc;p.vote='';p.ready=false});
+ show=false;
+ Object.assign(room,{phase:'word',round:1,alive:ids.slice(),und,order:shuf(ids),out:'',winner:'',tally:{},wc,wu});
+ broadcast();
+}
+function hostResolve(){
+ const al=room.alive,t={};ps.filter(p=>al.includes(p.id)&&p.vote).forEach(p=>t[p.vote]=(t[p.vote]||0)+1);
+ const mx=Math.max(0,...Object.values(t)),top=Object.keys(t).filter(k=>t[k]==mx),out=top.length==1?top[0]:'';
+ const alive=al.filter(i=>i!=out),u=room.und.filter(i=>alive.includes(i)).length,c=alive.length-u;
+ Object.assign(room,{phase:'result',out,alive,tally:t,winner:u==0?'civ':(u>=c?'und':'')});
+ broadcast();
+}
+function hostNext(){
+ ps.forEach(p=>p.vote='');
+ Object.assign(room,{phase:'speak',round:room.round+1,order:shuf(room.alive),out:'',tally:{}});
+ broadcast();
+}
+
+// ========== 操作 ==========
+function sendHost(m){if(hostConn&&hostConn.open)hostConn.send(m)}
+function doReady(){
+ show=false;
+ if(isHost){const p=ps.find(x=>x.id==me.id);if(p)p.ready=true;broadcast()}
+ else{const p=ps.find(x=>x.id==me.id);if(p)p.ready=true;sendHost({t:'ready'});render()}
+}
+function doVote(id){
+ if(isHost){const p=ps.find(x=>x.id==me.id);if(p)p.vote=id;checkVotes();broadcast()}
+ else{const p=ps.find(x=>x.id==me.id);if(p)p.vote=id;sendHost({t:'vote',v:id});render()}
+}
+function leave(){
+ try{if(hostConn)hostConn.close()}catch(e){}
+ try{if(peer)peer.destroy()}catch(e){}
+ peer=null;isHost=false;hostConn=null;code='';room=null;ps=[];render();
+}
+const A={
+ create:()=>run(createRoom),join:()=>run(joinRoom),
+ start:()=>{if(isHost)hostStart()},
+ peek:()=>{show=!show;render()},
+ ready:()=>run(async()=>doReady()),
+ tospeak:()=>{if(isHost){room.phase='speak';broadcast()}},
+ tovote:()=>{if(isHost){room.phase='vote';broadcast()}},
+ vote:e=>doVote(e.dataset.v),
+ resolve:()=>{if(isHost)hostResolve()},
+ next:()=>{if(isHost)hostNext()},
+ final:()=>{if(isHost){room.phase='over';broadcast()}},
+ again:()=>{if(isHost){Object.assign(room,{phase:'lobby',alive:[],und:[],out:'',winner:'',tally:{}});ps.forEach(p=>{p.word='';p.vote='';p.ready=false});broadcast()}},
+ leave:()=>{if(!isHost)sendHost({t:'leave'});leave()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+document.addEventListener('input',e=>{if(e.target.id=='customw')window._cw=e.target.value});
+// 除錯用狀態存取器（自動化測試與排查用）
+Object.defineProperty(window,'_wodi',{get:()=>({code,room,ps,me,isHost})});
+
+// ========== 畫面 ==========
+function home(){return `<div class=c><div style="font-size:56px">🕵️</div><h1>誰是臥底</h1><div class=mute>家族版・每人一支手機，面對面開玩</div></div>
+<div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>開新房間</button>
+<div class="mute c" style="margin:10px 0">或輸入房主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
+<p class="mute c">房主請保持此頁面開著，關掉房間就會消失</p>`}
+function body(){
+ const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{},alive=room.alive.includes(me.id),ord=room.order.filter(i=>room.alive.includes(i));
+ if(ph=='lobby')return `<div class="card c"><div class=mute>房間代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
+ <div class=chips>${ps.map(p=>`<span class=chip>${esc(p.name)}${p.id==room.host?' 👑':''}</span>`).join('')}</div>
+ ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始遊戲（${ps.length} 人，至少 3 人）</button>
+ <div class=card style="text-align:left"><div class=mute>自訂詞對（可省略）・每行一組，用逗號分隔，開局時生效</div><textarea id=customw rows=3 placeholder="例：&#10;阿公的漁船,貨車&#10;阿婆的拿手菜,紅燒肉" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-top:6px">${esc(window._cw||'')}</textarea></div>`:'<p class="mute c">等房主開始遊戲…</p>'}`;
+ if(ph=='word'){const rd=ps.filter(p=>p.ready).length;
+  return `<div class="card c"><div class=mute>你的詞語・別讓別人看到 🤫</div><div class="word ${show?'on':''}" data-a=peek>${show?esc(mp.word):'點一下查看'}</div>
+  <div class=mute>有人的詞跟大家不一樣，他自己並不知道。</div></div>
+  ${mp.ready?'<p class="mute c">已確認，等其他人…</p>':'<button class=btn data-a=ready>我記住了</button>'}
+  <p class="mute c">已確認 ${rd}/${ps.length}</p>${host?`<button class="btn alt" data-a=tospeak ${rd<ps.length?'disabled':''}>全員就緒，開始發言</button>`:''}`}
+ if(ph=='speak')return `<div class=card><div class=mute>第 ${room.round} 輪・發言順序</div><h2>由 ${esc(nm(ord[0]))} 開始</h2>
+  <ol>${ord.map(i=>`<li class=o>${esc(nm(i))}${i==me.id?'（你）':''}</li>`).join('')}</ol>
+  <div class=mute>依序用「一句話」描述自己的詞，不能直接說出詞語。</div></div>
+  ${host?'<button class=btn data-a=tovote>討論完了，進入投票</button>':'<p class="mute c">討論完後由房主開啟投票</p>'}`;
+ if(ph=='vote'){const al=ps.filter(p=>room.alive.includes(p.id)),vd=al.filter(p=>p.vote).length;
+  return `<div class=card><h2>投票：誰是臥底？</h2>${alive?`<div class=grid>${al.filter(p=>p.id!=me.id).map(p=>`<button class="pv ${mp.vote==p.id?'sel':''}" data-a=vote data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div><div class=mute>可重複點選改票</div>`:'<p>你已出局，安靜觀戰 👀</p>'}</div>
+  <p class="mute c">已投票 ${vd}/${al.length}（全員投完自動公布）</p>${host?'<button class="btn alt" data-a=resolve>立即公布結果</button>':''}`}
+ if(ph=='result'){const o=room.out,t=room.tally||{},mx=Math.max(1,...Object.values(t));
+  return `${o?`<div class=ban>🚪 ${esc(nm(o))} 被淘汰</div><p class=c style="font-size:20px;font-weight:700">他是…${room.und.includes(o)?'<span style="color:var(--red)">臥底！</span>':'平民 😅'}</p>`:'<div class=ban>⚖️ 平手，沒有人出局</div>'}
+  <div class=card>${Object.keys(t).map(k=>`<div class=bar><span style="width:4.5em">${esc(nm(k))}</span><i style="width:${t[k]/mx*60}%"></i><b>${t[k]}</b></div>`).join('')||'<span class=mute>無人投票</span>'}</div>
+  ${host?`<button class=btn data-a=${room.winner?'final':'next'}>${room.winner?'揭曉最終結果':'下一輪'}</button>`:'<p class="mute c">等房主繼續…</p>'}`}
+ return `<div class="ban ${room.winner=='civ'?'g':''}">${room.winner=='civ'?'🎉 平民獲勝':'😈 臥底獲勝'}</div>
+  <div class="card c"><div class=mute>平民的詞</div><h2>${esc(room.wc)}</h2><div class=mute>臥底的詞</div><h2>${esc(room.wu)}</h2>
+  <div class=mute>臥底是</div><h2 style="color:var(--red)">${room.und.map(i=>esc(nm(i))).join('、')}</h2></div>
+  ${host?'<button class=btn data-a=again>再玩一局</button>':'<p class="mute c">等房主開新局…</p>'}`;
+}
+function render(){
+ const a=$('#app');
+ if(typeof Peer==='undefined')return a.innerHTML='<div class="card c"><h2>無法載入</h2><p>連線元件載入失敗，請確認網路後重新整理。</p></div>';
+ if(!code||!room){if(!$('#nm'))a.innerHTML=home();return}
+ a.innerHTML=`<div class=top><span class=pill>房間 ${esc(code)}</span><span class=pill>${esc(me.name)}</span><span class=pill data-a=leave style=cursor:pointer>離開</span></div>`+body();
+}
+render();
+</script></body></html>

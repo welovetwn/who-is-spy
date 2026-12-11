@@ -1,0 +1,17 @@
+{
+  "name": "誰是臥底・家族版",
+  "short_name": "誰是臥底",
+  "description": "多人手機派對遊戲。和家人用各自的手機加入同一個房間，輪流描述詞語，投票找出臥底。",
+  "lang": "zh-Hant",
+  "start_url": "./%E8%AA%B0%E6%98%AF%E8%87%A5%E5%BA%95%E3%83%BB%E5%AE%B6%E6%97%8F%E7%89%88.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff6e8",
+  "theme_color": "#c9362c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
