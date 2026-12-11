@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>兩真一假・家族版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff6e8;--card:#fffdf8;--ink:#2a1a14;--mute:#8c7566;--red:#c9362c;--gold:#f0b13a;--line:#efdcc3;--ok:#2e8b57;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--line:#43302f;--ok:#4cc58a}}
+:root[data-theme="dark"]{--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--line:#43302f;--ok:#4cc58a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--gold) 22%,var(--bg)),var(--bg) 70%);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 56px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px}h2{margin:4px 0 10px;font-size:22px}
+.mute{color:var(--mute);font-size:14px}.c{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 8px 24px rgba(120,60,20,.1)}
+input[type=text],textarea{width:100%;font:inherit;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0;resize:none}
+input:focus,textarea:focus{outline:none;border-color:var(--red)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;padding:15px;margin:10px 0;border:0;border-radius:16px;background:var(--red);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--red) 70%,#000);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--red) 70%,#000)}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 8px 7px 14px;font-weight:600;display:flex;gap:6px;align-items:center}
+.chip button{border:0;background:var(--line);color:var(--ink);width:22px;height:22px;border-radius:50%;cursor:pointer}
+.row{display:flex;gap:8px}.row input{flex:1}.row .btn{width:84px;margin:6px 0;padding:12px}
+.big{font-size:44px;font-weight:800;color:var(--red);margin:14px 0;word-break:break-all}
+.slot{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.slot label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:4px}
+.slot input[type=radio]{accent-color:var(--red);width:18px;height:18px}
+.hint{background:color-mix(in srgb,var(--gold) 25%,var(--card));border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}
+.cd{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--card);margin:12px 0;font-size:18px;font-weight:600;transition:.4s}
+.cd b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1a14;display:grid;place-items:center}
+.cd.lie{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card));animation:sh .5s}
+.cd.tr{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.tag{margin-left:auto;font-size:13px;flex:none}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.gs{display:flex;flex-wrap:wrap;gap:8px}
+.gs button{font:inherit;font-weight:600;padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.gs button.on{border-color:var(--ok);background:var(--ok);color:#fff}
+.rk{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+.rk span:last-child{margin-left:auto;color:var(--red);font-size:22px}
+.aw{background:var(--gold);color:#2a1a14;border-radius:16px;padding:12px 16px;margin:10px 0;font-weight:700}
+.fl{position:fixed;top:-40px;font-size:26px;animation:fl 4.5s linear infinite;pointer-events:none}
+@keyframes fl{to{transform:translateY(110vh) rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1a14;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s}
+#toast.on{opacity:1}
+.ft{margin-top:26px;text-align:center}.ft a{color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline}
+</style></head>
+<body><div id="app"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IDEAS=['一件小時候的糗事','去過最特別的地方','吃過最奇怪的食物','一項冷門的才藝或技能','遇過的名人或巧合','打工或工作時的怪經驗','一次差點出事的經歷','收藏或擁有過的怪東西','學生時代的叛逆小事','一次旅行中的意外','曾經的夢想或志願','跟家人有關的趣事'];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const KEY='two-truths-one-lie';
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){}})()||{ph:'setup',pl:[],i:0,g:[]},tmr;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
+const A={
+ add(){const v=$('#pn').value.trim().slice(0,8);if(!v)return;if(S.pl.length>=12)return toast('最多 12 人');S.pl.push({n:v,c:[],s:0,caught:0,fooled:0});go();$('#pn').focus()},
+ del(e){S.pl.splice(+e.dataset.i,1);go()},
+ start(){S.ph='pass';S.i=0;go()},
+ enter(){S.ph='enter';go()},
+ idea(){$('#hint').textContent='💡 靈感：'+IDEAS[Math.floor(Math.random()*IDEAS.length)]},
+ submit(){
+  const t=[0,1,2].map(k=>$('#t'+k).value.trim()),l=document.querySelector('input[name=lie]:checked');
+  if(t.some(x=>!x))return toast('三句話都要填喔');
+  if(!l)return toast('請勾選哪一句是假的');
+  S.pl[S.i].c=shuf(t.map((x,k)=>({t:x,l:k==+l.value})));
+  S.i++;S.ph=S.i<S.pl.length?'pass':'done';if(S.ph=='done')S.i=0;go();
+ },
+ play(){S.ph='show';S.i=0;S.g=[];go()},
+ timer(){let n=60;const b=$('#tm');clearInterval(tmr);b.textContent='⏱ '+n+' 秒';tmr=setInterval(()=>{n--;b.textContent=n>0?'⏱ '+n+' 秒':'⏰ 時間到！';if(n<=0)clearInterval(tmr)},1000)},
+ reveal(){S.ph='rev';S.g=[];go()},
+ tg(e){const k=+e.dataset.i,p=S.g.indexOf(k);p<0?S.g.push(k):S.g.splice(p,1);go()},
+ score(){
+  const a=S.pl[S.i],others=S.pl.length-1;
+  S.g.forEach(k=>{S.pl[k].s++;S.pl[k].caught++});
+  const f=others-S.g.length;a.s+=f;a.fooled+=f;
+  S.i++;S.g=[];S.ph=S.i<S.pl.length?'show':'board';go();
+ },
+ again(){S.pl.forEach(p=>{p.c=[];p.s=0;p.caught=0;p.fooled=0});S.ph='pass';S.i=0;go()},
+ reset(){if(confirm('確定要重新開始？分數會清空。')){S={ph:'setup',pl:[],i:0,g:[]};go()}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='pn')A.add()});
+function go(){save();render()}
+const top=(arr,k)=>{const m=Math.max(...arr.map(p=>p[k]));return m>0?arr.filter(p=>p[k]==m).map(p=>esc(p.n)).join('、'):''};
+function view(){
+ const n=S.pl.length,p=S.pl[S.i]||{};
+ if(S.ph=='setup')return `<div class=c><div style="font-size:56px">🤥</div><h1>兩真一假</h1><div class=mute>每人寫三句關於自己的話，其中一句是假的<br>大家猜哪句在說謊</div></div>
+  <div class=card><b>誰要玩？（3～12 人）</b><div class=row><input id=pn type=text maxlength=8 placeholder="輸入名字"><button class=btn data-a=add>加入</button></div>
+  <div class=chips>${S.pl.map((q,i)=>`<span class=chip>${esc(q.n)}<button data-a=del data-i=${i} aria-label="移除">×</button></span>`).join('')}</div></div>
+  <button class=btn data-a=start ${n<3?'disabled':''}>開始遊戲</button>
+  <div class="mute c">只需要一支手機，輪流傳遞即可，不用網路。</div>`;
+ if(S.ph=='pass')return `<div class="card c" style="padding:44px 20px"><div class=mute>請把手機交給</div><div class=big>${esc(p.n)}</div><div class=mute>（輪到你出題，其他人請別偷看 👀）</div></div>
+  <button class=btn data-a=enter>我是 ${esc(p.n)}，開始</button><div class="mute c">第 ${S.i+1} / ${n} 位</div>`;
+ if(S.ph=='enter')return `<h2>${esc(p.n)}，寫下三句話</h2><div class=hint id=hint>💡 靈感：點下面的骰子試試</div>
+  ${[0,1,2].map(k=>`<div class=slot><textarea id=t${k} rows=2 maxlength=60 placeholder="第 ${k+1} 句（60 字內）"></textarea><label><input type=radio name=lie value=${k}> 這句是假的</label></div>`).join('')}
+  <div class=row><button class="btn alt" data-a=idea style="flex:1">🎲 給我靈感</button></div>
+  <button class=btn data-a=submit>完成，藏起來</button>`;
+ if(S.ph=='done')return `<div class="card c" style="padding:44px 20px"><div style="font-size:52px">🎬</div><h2>全員完成！</h2><div class=mute>把手機放在桌子中央，大家一起看<br>每輪由出題者保持撲克臉</div></div><button class=btn data-a=play>開始猜題</button>`;
+ if(S.ph=='show')return `<div class=mute>第 ${S.i+1} / ${n} 輪</div><h2>${esc(p.n)} 的三句話</h2>
+  ${p.c.map((x,k)=>`<div class=cd><b>${k+1}</b>${esc(x.t)}</div>`).join('')}
+  <div class="hint c">討論後，大家「同時」用手指比出你覺得是假的那一句（1、2、3）</div>
+  <button class="btn alt" id=tm data-a=timer>⏱ 60 秒倒數</button><button class=btn data-a=reveal>揭曉答案</button>`;
+ if(S.ph=='rev')return `<div class=mute>${esc(p.n)} 的答案</div>
+  ${p.c.map((x,k)=>`<div class="cd ${x.l?'lie':'tr'}"><b>${k+1}</b>${esc(x.t)}<span class=tag>${x.l?'🤥 假的':'✅ 真的'}</span></div>`).join('')}
+  <div class=card><b>誰猜中了？（點選）</b><div class=gs style="margin-top:10px">${S.pl.map((q,k)=>k==S.i?'':`<button class="${S.g.includes(k)?'on':''}" data-a=tg data-i=${k}>${esc(q.n)}</button>`).join('')}</div>
+  <div class=mute style="margin-top:10px">猜中的人各 +1 分；${esc(p.n)} 每騙到一人 +1 分（本輪 +${n-1-S.g.length}）</div></div>
+  <button class=btn data-a=score>${S.i+1<n?'計分，下一位':'計分，看最終結果'}</button>`;
+ const r=[...S.pl].sort((a,b)=>b.s-a.s),medal=['🥇','🥈','🥉'];
+ return `<div class=c><div style="font-size:56px">🏆</div><h1>最終排行</h1></div>
+  <div class=card>${r.map((q,k)=>`<div class=rk><span>${medal[k]||k+1}</span><span>${esc(q.n)}</span><span>${q.s}</span></div>`).join('')}</div>
+  ${top(S.pl,'fooled')?`<div class=aw>🤥 最會騙人獎：${top(S.pl,'fooled')}</div>`:''}${top(S.pl,'caught')?`<div class=aw>🔍 最強偵探獎：${top(S.pl,'caught')}</div>`:''}
+  <button class=btn data-a=again>同一批人再玩一局</button><button class="btn alt" data-a=reset>重新設定玩家</button>
+  ${[...'🎉✨🎊🎉✨🎊'].map((e,k)=>`<span class=fl style="left:${8+k*16}%;animation-delay:${k*.7}s">${e}</span>`).join('')}`;
+}
+function render(){
+ clearInterval(tmr);
+ $('#app').innerHTML=view()+(S.ph!='setup'&&S.ph!='board'?'<div class=ft><a data-a=reset>重新開始</a></div>':'');
+ window.scrollTo(0,0);
+}
+render();
+</script></body></html>
