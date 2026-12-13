@@ -1,8 +1,8 @@
 // 誰是臥底・家族版 service worker：離線快取外殼
-const CACHE='wodi-v1';
+const CACHE='wodi-v2';
 const CORE=[
  './',
- './誰是臥底・家族版.html',
+ './index.html',
  './manifest.webmanifest',
  './icon-192.png',
  './icon-512.png',
