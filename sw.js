@@ -1,5 +1,5 @@
 // 誰是臥底・家族版 service worker：離線快取外殼
-const CACHE='wodi-v2';
+const CACHE='wodi-v4';
 const CORE=[
  './',
  './index.html',
@@ -19,11 +19,11 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
  if(e.request.method!='GET')return;
  e.respondWith(
-  caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{
+  fetch(e.request).then(res=>{
    if(res.ok&&(e.request.url.startsWith(self.location.origin)||e.request.url.includes('cdn.jsdelivr.net'))){
     const cp=res.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));
    }
    return res;
-  }))
+  }).catch(()=>caches.match(e.request))
  );
 });
