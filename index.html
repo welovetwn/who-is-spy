@@ -170,13 +170,13 @@ async function tryJoin(c,name){
   if(m.t=='state'){room=m.room;ps=m.ps;render()}
   if(m.t=='kick'){toast('你已離開房間');leave()}
  });
- conn.on('close',()=>{toast('與房主斷線');leave()});
+ conn.on('close',()=>{toast('與關主斷線');leave()});
  conn.send({t:'join',name});
  render();
  return 'ok';
 }
 
-// ========== 房主：狀態管理 ==========
+// ========== 關主：狀態管理 ==========
 function broadcast(){
  const msg={t:'state',room,ps};
  connsOpen().forEach(c=>{try{c.send(msg)}catch(e){log('send fail: '+e.message)}});
@@ -220,7 +220,7 @@ function pickPair(){
  room.used.push(idx);
  return pool[idx];
 }
-// C：解析房主自訂詞對（每行一組，用逗號分隔）
+// C：解析關主自訂詞對（每行一組，用逗號分隔）
 function parseCustom(txt){
  return String(txt||'').split('\n').map(l=>{
   const a=l.split(/[,，、\/]/).map(s=>s.trim()).filter(Boolean);
@@ -287,14 +287,14 @@ Object.defineProperty(window,'_wodi',{get:()=>({code,room,ps,me,isHost})});
 // ========== 畫面 ==========
 function home(){return `<div class=c><div style="font-size:56px">🕵️</div><h1>誰是臥底</h1><div class=mute>家族版・每人一支手機，面對面開玩</div></div>
 <div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>我是關主</button>
-<div class="mute c" style="margin:10px 0">或輸入房主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
-<p class="mute c">房主請保持此頁面開著，關掉房間就會消失</p>`}
+<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
+<p class="mute c">關主請保持此頁面開著，關掉房間就會消失</p>`}
 function body(){
  const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{},alive=room.alive.includes(me.id),ord=room.order.filter(i=>room.alive.includes(i));
  if(ph=='lobby')return `<div class="card c"><div class=mute>房間代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
  <div class=chips>${ps.map(p=>`<span class=chip>${esc(p.name)}${p.id==room.host?' 👑':''}</span>`).join('')}</div>
  ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始遊戲（${ps.length} 人，至少 3 人）</button>
- <div class=card style="text-align:left"><div class=mute>自訂詞對（可省略）・每行一組，用逗號分隔，開局時生效</div><textarea id=customw rows=3 placeholder="例：&#10;阿公的漁船,貨車&#10;阿婆的拿手菜,紅燒肉" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-top:6px">${esc(window._cw||'')}</textarea></div>`:'<p class="mute c">等房主開始遊戲…</p>'}`;
+ <div class=card style="text-align:left"><div class=mute>自訂詞對（可省略）・每行一組，用逗號分隔，開局時生效</div><textarea id=customw rows=3 placeholder="例：&#10;阿公的漁船,貨車&#10;阿婆的拿手菜,紅燒肉" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-top:6px">${esc(window._cw||'')}</textarea></div>`:'<p class="mute c">等關主開始遊戲…</p>'}`;
  if(ph=='word'){const rd=ps.filter(p=>p.ready).length;
   return `<div class="card c"><div class=mute>你的詞語・別讓別人看到 🤫</div><div class="word ${show?'on':''}" data-a=peek>${show?esc(mp.word):'點一下查看'}</div>
   <div class=mute>有人的詞跟大家不一樣，他自己並不知道。</div></div>
@@ -303,18 +303,18 @@ function body(){
  if(ph=='speak')return `<div class=card><div class=mute>第 ${room.round} 輪・發言順序</div><h2>由 ${esc(nm(ord[0]))} 開始</h2>
   <ol>${ord.map(i=>`<li class=o>${esc(nm(i))}${i==me.id?'（你）':''}</li>`).join('')}</ol>
   <div class=mute>依序用「一句話」描述自己的詞，不能直接說出詞語。</div></div>
-  ${host?'<button class=btn data-a=tovote>討論完了，進入投票</button>':'<p class="mute c">討論完後由房主開啟投票</p>'}`;
+  ${host?'<button class=btn data-a=tovote>討論完了，進入投票</button>':'<p class="mute c">討論完後由關主開啟投票</p>'}`;
  if(ph=='vote'){const al=ps.filter(p=>room.alive.includes(p.id)),vd=al.filter(p=>p.vote).length;
   return `<div class=card><h2>投票：誰是臥底？</h2>${alive?`<div class=grid>${al.filter(p=>p.id!=me.id).map(p=>`<button class="pv ${mp.vote==p.id?'sel':''}" data-a=vote data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div><div class=mute>可重複點選改票</div>`:'<p>你已出局，安靜觀戰 👀</p>'}</div>
   <p class="mute c">已投票 ${vd}/${al.length}（全員投完自動公布）</p>${host?'<button class="btn alt" data-a=resolve>立即公布結果</button>':''}`}
  if(ph=='result'){const o=room.out,t=room.tally||{},mx=Math.max(1,...Object.values(t));
   return `${o?`<div class=ban>🚪 ${esc(nm(o))} 被淘汰</div><p class=c style="font-size:20px;font-weight:700">他是…${room.und.includes(o)?'<span style="color:var(--red)">臥底！</span>':'平民 😅'}</p>`:'<div class=ban>⚖️ 平手，沒有人出局</div>'}
   <div class=card>${Object.keys(t).map(k=>`<div class=bar><span style="width:4.5em">${esc(nm(k))}</span><i style="width:${t[k]/mx*60}%"></i><b>${t[k]}</b></div>`).join('')||'<span class=mute>無人投票</span>'}</div>
-  ${host?`<button class=btn data-a=${room.winner?'final':'next'}>${room.winner?'揭曉最終結果':'下一輪'}</button>`:'<p class="mute c">等房主繼續…</p>'}`}
+  ${host?`<button class=btn data-a=${room.winner?'final':'next'}>${room.winner?'揭曉最終結果':'下一輪'}</button>`:'<p class="mute c">等關主繼續…</p>'}`}
  return `<div class="ban ${room.winner=='civ'?'g':''}">${room.winner=='civ'?'🎉 平民獲勝':'😈 臥底獲勝'}</div>
   <div class="card c"><div class=mute>平民的詞</div><h2>${esc(room.wc)}</h2><div class=mute>臥底的詞</div><h2>${esc(room.wu)}</h2>
   <div class=mute>臥底是</div><h2 style="color:var(--red)">${room.und.map(i=>esc(nm(i))).join('、')}</h2></div>
-  ${host?'<button class=btn data-a=again>再玩一局</button>':'<p class="mute c">等房主開新局…</p>'}`;
+  ${host?'<button class=btn data-a=again>再玩一局</button>':'<p class="mute c">等關主開新局…</p>'}`;
 }
 function render(){
  const a=$('#app');
