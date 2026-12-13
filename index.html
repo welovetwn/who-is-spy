@@ -287,6 +287,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&
 document.addEventListener('input',e=>{if(e.target.id=='customw')window._cw=e.target.value});
 // 除錯用狀態存取器（自動化測試與排查用）
 Object.defineProperty(window,'_wodi',{get:()=>({code,room,ps,me,isHost})});
+window._mock=(r,p,c,m)=>{if(typeof r!=='undefined')room=r;if(typeof p!=='undefined')ps=p;if(typeof c!=='undefined')code=c;if(typeof m!=='undefined')me=Object.assign(me,m);render()};
 
 // ========== 畫面 ==========
 function home(){return `<div class=c><div style="font-size:56px">🕵️</div><h1>誰是臥底</h1><div class=mute>每人一支手機，面對面開玩</div></div>
