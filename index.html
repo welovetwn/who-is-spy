@@ -213,12 +213,16 @@ function checkVotes(){
 // B：同遊戲已抽過的詞對不重複，全部玩完才重置
 function pickPair(){
  if(!Array.isArray(room.used))room.used=[];
- const pool=PAIRS.concat(room.custom||[]);
- let avail=pool.map((_,i)=>i).filter(i=>!room.used.includes(i));
- if(!avail.length){room.used=[];avail=pool.map((_,i)=>i)}
- const idx=avail[Math.floor(Math.random()*avail.length)];
+ const custom=room.custom||[],nc=custom.length,total=nc+PAIRS.length;
+ let avail=[];
+ for(let i=0;i<total;i++)if(!room.used.includes(i))avail.push(i);
+ // 自訂詞對（索引 0~nc-1）優先抽完，才輪到內建詞庫
+ const cfirst=avail.filter(i=>i<nc);
+ const cand=cfirst.length?cfirst:avail;
+ if(!cand.length){room.used=[];return pickPair()}
+ const idx=cand[Math.floor(Math.random()*cand.length)];
  room.used.push(idx);
- return pool[idx];
+ return idx<nc?custom[idx]:PAIRS[idx-nc];
 }
 // C：解析關主自訂詞對（每行一組，用逗號分隔）
 function parseCustom(txt){
