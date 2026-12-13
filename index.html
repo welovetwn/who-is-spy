@@ -290,8 +290,8 @@ Object.defineProperty(window,'_wodi',{get:()=>({code,room,ps,me,isHost})});
 
 // ========== 畫面 ==========
 function home(){return `<div class=c><div style="font-size:56px">🕵️</div><h1>誰是臥底</h1><div class=mute>每人一支手機，面對面開玩</div></div>
-<div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>我是關主</button>
-<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="通關代碼"><button class="btn alt" data-a=join>加入遊戲</button></div>
+<div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class="btn alt" data-a=create>關主請進</button>
+<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="通關代碼"><button class=btn data-a=join>加入遊戲</button></div>
 <p class="mute c">關主請保持此頁面開著，關掉遊戲就會消失</p>`}
 function body(){
  const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{},alive=room.alive.includes(me.id),ord=room.order.filter(i=>room.alive.includes(i));
