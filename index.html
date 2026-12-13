@@ -286,7 +286,7 @@ Object.defineProperty(window,'_wodi',{get:()=>({code,room,ps,me,isHost})});
 
 // ========== 畫面 ==========
 function home(){return `<div class=c><div style="font-size:56px">🕵️</div><h1>誰是臥底</h1><div class=mute>家族版・每人一支手機，面對面開玩</div></div>
-<div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>開新房間</button>
+<div class=card><input id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>我是關主</button>
 <div class="mute c" style="margin:10px 0">或輸入房主給你的 4 位數代碼</div><input id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
 <p class="mute c">房主請保持此頁面開著，關掉房間就會消失</p>`}
 function body(){
